@@ -1,0 +1,40 @@
+{% extends "shared/base.html" %}
+{% block title %}Prerequisites{% endblock %}
+{% block content %}
+<form class="card dashboard-panel" method="get">
+  <h1>Prerequisites</h1>
+  {% if courses %}
+  <div class="form-group"><label>Course</label>
+    <select name="course_id">
+      {% for c in courses %}<option value="{{ c.course_id }}" {% if course and course.course_id == c.course_id %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>{% endfor %}
+    </select></div>
+  <button class="btn" type="submit">Show</button>
+  {% else %}<p>No courses yet.</p>{% endif %}
+</form>
+{% if course %}
+<section class="card dashboard-panel">
+  <h2>{{ course.code }} requires</h2>
+  {% if prerequisites %}
+  <div class="table-wrap"><table>
+    <tr><th>Code</th><th>Name</th><th></th></tr>
+    {% for p in prerequisites %}
+    <tr><td>{{ p.code }}</td><td>{{ p.name }}</td>
+      <td><form method="post" action="{{ url_for('admin_delete_prerequisite', course_id=course.course_id, prereq_id=p.course_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger" type="submit">Remove</button></form></td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p>No prerequisites.</p>{% endif %}
+</section>
+<form class="card" method="post" action="{{ url_for('admin_create_prerequisite') }}">
+  <h2>Add a prerequisite</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="course_id" value="{{ course.course_id }}">
+  <div class="form-group"><label>Prerequisite</label>
+    <select name="prereq_id">
+      {% for c in courses if c.course_id != course.course_id %}<option value="{{ c.course_id }}">{{ c.code }} - {{ c.name }}</option>{% endfor %}
+    </select></div>
+  <button class="btn" type="submit">Add</button>
+</form>
+{% endif %}
+{% endblock %}

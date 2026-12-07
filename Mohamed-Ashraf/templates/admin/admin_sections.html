@@ -1,0 +1,42 @@
+{% extends "shared/base.html" %}
+{% block title %}Manage sections{% endblock %}
+{% block content %}
+<section class="card dashboard-panel">
+  <h1>Sections for {{ semester }}</h1>
+  {% if sections %}
+  <div class="table-wrap"><table>
+    <tr><th>Course</th><th>Instructor</th><th>Room</th><th>Times</th><th>Enrolled / capacity</th><th></th></tr>
+    {% for s in sections %}
+    <tr><td>{{ s.code }}</td><td>{{ s.instructor }}</td><td>{{ s.room }}</td>
+      <td>{% for t in s.times %}{{ t }}<br>{% endfor %}</td><td>{{ s.enrolled }} / {{ s.capacity }}</td>
+      <td><a href="{{ url_for('admin_edit_section', section_id=s.section_id) }}">Edit</a>
+        <form class="inline-form" method="post" action="{{ url_for('admin_delete_section', section_id=s.section_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger" type="submit">Delete</button></form></td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p>No sections yet. Add the first one with the form below.</p>{% endif %}
+</section>
+<form class="card" method="post" action="{{ url_for('admin_update_section', section_id=section.section_id) if section else url_for('admin_create_section') }}">
+  <h2>{{ 'Edit section' if section else 'Add section' }}</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-group"><label>Course</label>
+    <select name="course_id" required>
+      {% for c in courses %}<option value="{{ c.course_id }}" {% if section and section.course_id == c.course_id %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>{% endfor %}
+    </select></div>
+  <div class="form-group"><label>Instructor</label><input name="instructor" maxlength="100" value="{{ section.instructor if section else '' }}" required></div>
+  <div class="form-group"><label>Room</label><input name="room" maxlength="30" value="{{ section.room if section else '' }}" required></div>
+  <div class="form-group"><label>Capacity</label><input type="number" name="capacity" min="1" max="1000" value="{{ section.capacity if section else '' }}" required></div>
+  <div class="form-group"><label>Semester</label><input name="semester" maxlength="20" value="{{ section.semester if section else semester }}" required></div>
+  <p>Time slots (leave unused rows empty)</p>
+  {% for row in rows %}
+  <div class="form-group">
+    <select name="day"><option value="">Day</option>{% for d in days %}<option value="{{ d }}" {% if row.day == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+    <input type="time" name="start" value="{{ row.start }}" aria-label="Start">
+    <input type="time" name="end" value="{{ row.end }}" aria-label="End">
+  </div>
+  {% endfor %}
+  <button class="btn" type="submit">Save</button>
+  {% if section %}<a href="{{ url_for('admin_sections') }}">Cancel</a>{% endif %}
+</form>
+{% endblock %}

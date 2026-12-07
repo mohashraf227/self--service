@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Self Service{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main-style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-brand" href="/">Self Service</a>
+    <nav class="site-nav">
+      {% block nav %}
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          {% if session.get('role') != 'advisor' %}<a href="{{ url_for('course_catalog') }}">Courses</a>{% endif %}
+          {% if session.get('role') == 'student' %}
+            <a href="{{ url_for('semester_gpa') }}">Semester GPA</a>
+            <a href="{{ url_for('cumulative_gpa') }}">Cumulative GPA</a>
+            <a href="{{ url_for('degree_progress') }}">Degree progress</a>
+            <a href="{{ url_for('my_grades') }}">My grades</a>
+          {% endif %}
+          {% if session.get('role') == 'student' %}
+            <a href="{{ url_for('enroll_page') }}">Enroll</a>
+          {% elif session.get('role') == 'advisor' %}
+            <a href="{{ url_for('advisor_requests') }}">Override requests</a>
+          {% elif session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin_users') }}">Accounts</a>
+            <a href="{{ url_for('admin_resets') }}">Reset requests</a>
+            <a href="{{ url_for('admin_courses') }}">Manage courses</a>
+            <a href="{{ url_for('admin_prerequisites') }}">Prerequisites</a>
+            <a href="{{ url_for('admin_sections') }}">Sections</a>
+            <a href="{{ url_for('admin_registration') }}">Registration period</a>
+          {% endif %}
+          {% if session.get('role') == 'ta' %}
+            <a href="{{ url_for('ta_course_requests') }}">Course requests</a>
+            <a href="{{ url_for('ta_my_courses') }}">My courses</a>
+            <a href="{{ url_for('ta_grades') }}">Coursework grades</a>
+          {% elif session.get('role') == 'doctor' %}
+            <a href="{{ url_for('doctor_requests') }}">TA requests</a>
+            <a href="{{ url_for('doctor_grades') }}">Final grades</a>
+          {% endif %}
+          <a href="{{ url_for('profile') }}">Profile</a>
+          <form class="nav-form" method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="nav-button" type="submit">Logout</button>
+          </form>
+        {% endif %}
+      {% endblock %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">Academic Course &amp; Schedule Planner</footer>
+</body>
+</html>

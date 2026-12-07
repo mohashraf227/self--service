@@ -1,0 +1,17 @@
+{% extends "shared/base.html" %}
+{% block title %}Registration period{% endblock %}
+{% block content %}
+<section class="card dashboard-panel">
+  <h1>Registration for {{ semester }}</h1>
+  <div class="alert {{ 'alert-success' if is_open else 'alert-error' }}">Registration is {{ 'OPEN' if is_open else 'CLOSED' }}.</div>
+  {% if period %}<p>From {{ period.start_at }} to {{ period.end_at }}.</p>
+  {% else %}<p>No period is set for this semester.</p>{% endif %}
+</section>
+<form class="card" method="post" action="{{ url_for('admin_update_registration') }}">
+  <h2>Set the period</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-group"><label>Opens at</label><input type="datetime-local" step="1" name="start_at" value="{{ period.start_at.isoformat() if period else '' }}" required></div>
+  <div class="form-group"><label>Closes at</label><input type="datetime-local" step="1" name="end_at" value="{{ period.end_at.isoformat() if period else '' }}" required></div>
+  <button class="btn" type="submit">Save</button>
+</form>
+{% endblock %}
