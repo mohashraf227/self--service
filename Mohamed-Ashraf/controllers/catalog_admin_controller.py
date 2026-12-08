@@ -242,4 +242,4 @@ class CatalogAdminController:
             flash(str(error), "error")
             return redirect(url_for("admin_registration"))
         flash("Registration period saved.", "success")
-        return redirect(url_for("admin_registration"))
+        return redirect(url_for("admin_registration "))
